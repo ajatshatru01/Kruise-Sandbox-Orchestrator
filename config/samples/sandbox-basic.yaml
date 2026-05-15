@@ -1,0 +1,16 @@
+apiVersion: sandbox.io/v1alpha1
+kind: Sandbox
+metadata:
+  name: python-sandbox
+  namespace: default
+spec:
+  image: python:3.12
+  cpu: "500m"
+  memory: "512Mi"
+  ttl: "30m"
+  env:
+  - name: PYTHON_UNBUFFERED
+    value: "1"
+  labels:
+    environment: test
+    application: python

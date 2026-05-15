@@ -1,0 +1,103 @@
+# Number of operator replicas
+replicaCount: 1
+
+# Container image configuration
+image:
+  # Image repository for the operator
+  repository: sandbox-orchestrator
+  # Pull policy: IfNotPresent, Always, or Never
+  pullPolicy: IfNotPresent
+  # Overrides the image tag (default: Chart.appVersion)
+  tag: "latest"
+
+# Image pull secrets for private registries
+imagePullSecrets: []
+
+# Override the name of the chart
+nameOverride: ""
+# Override the full name of the release
+fullnameOverride: ""
+
+# ServiceAccount configuration
+serviceAccount:
+  # Create a ServiceAccount for the operator
+  create: true
+  # Additional annotations for the ServiceAccount
+  annotations: {}
+  # ServiceAccount name (auto-generated if empty)
+  name: ""
+
+# Pod annotations
+podAnnotations: {}
+
+# Pod-level security context
+podSecurityContext:
+  # Run container as non-root user
+  runAsNonRoot: true
+
+# Container-level security context
+securityContext:
+  # Prevent privilege escalation
+  allowPrivilegeEscalation: false
+  # Use read-only root filesystem
+  readOnlyRootFilesystem: true
+  # Run as non-root user
+  runAsNonRoot: true
+
+# Service configuration
+service:
+  # Service type: ClusterIP, LoadBalancer, or NodePort
+  type: ClusterIP
+  # Webhook service port
+  port: 443
+  # Metrics service port
+  metricsPort: 8080
+  # Health check port
+  healthPort: 8081
+
+# Resource requests and limits for the operator
+resources:
+  limits:
+    # CPU limit
+    cpu: 500m
+    # Memory limit
+    memory: 512Mi
+  requests:
+    # CPU request
+    cpu: 250m
+    # Memory request
+    memory: 256Mi
+
+# Node selector for pod placement
+nodeSelector: {}
+
+# Tolerations for pod scheduling
+tolerations: []
+
+# Pod affinity/anti-affinity rules
+affinity: {}
+
+# Webhook configuration
+webhook:
+  # Enable validating webhooks for Sandbox resources
+  enabled: true
+  # Webhook server port
+  port: 9443
+
+# Metrics configuration
+metrics:
+  # Enable Prometheus metrics exposure
+  enabled: true
+  # Metrics server port
+  port: 8080
+  # Metrics collection interval
+  interval: 30s
+
+# Prometheus integration
+prometheus:
+  # Enable Prometheus integration
+  enabled: true
+  # Prometheus Operator integration (creates ServiceMonitor)
+  operator:
+    # Enable Prometheus Operator ServiceMonitor creation
+    enabled: true

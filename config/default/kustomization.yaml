@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: sandbox-system
+
+resources:
+- ../rbac/service_account.yaml
+- ../rbac/role.yaml
+- ../rbac/role_binding.yaml
+- ../manager/manager.yaml
+- ../prometheus/monitor.yaml
+- namespace.yaml
+
+namePrefix: sandbox-
+
+commonLabels:
+  app: sandbox-orchestrator
+  part-of: kruise-sandbox-orchestrator
+
+commonAnnotations:
+  managed-by: kustomize
+
+replicas:
+- name: sandbox-orchestrator
+  count: 1

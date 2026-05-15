@@ -1,0 +1,55 @@
+apiVersion: sandbox.io/v1alpha1
+kind: Sandbox
+metadata:
+  name: multi-tenant-sandbox
+  namespace: default
+  labels:
+    workload-type: multi-tenant
+spec:
+  image: alpine:latest
+  cpu: "100m"
+  memory: "128Mi"
+  ttl: "30m"
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+      - ALL
+      add:
+      - NET_BIND_SERVICE
+  env:
+  - name: TENANT_ID
+    value: "tenant-123"
+  - name: ISOLATION_LEVEL
+    value: "strict"
+  volumeMounts:
+  - name: tenant-data
+    mountPath: /data
+  - name: tmp
+    mountPath: /tmp
+  volumes:
+  - name: tenant-data
+    emptyDir:
+      sizeLimit: 100Mi
+  - name: tmp
+    emptyDir:
+      sizeLimit: 50Mi
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+            - key: tenant
+              operator: In
+              values:
+              - different-tenant
+          topologyKey: kubernetes.io/hostname
+  labels:
+    environment: production
+    application: multi-tenant
+    tenant: "123"

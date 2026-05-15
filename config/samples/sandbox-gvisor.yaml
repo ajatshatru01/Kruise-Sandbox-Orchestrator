@@ -1,0 +1,23 @@
+apiVersion: sandbox.io/v1alpha1
+kind: Sandbox
+metadata:
+  name: gvisor-sandbox
+  namespace: default
+spec:
+  image: python:3.12
+  cpu: "500m"
+  memory: "512Mi"
+  ttl: "20m"
+  runtimeClassName: gvisor
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+      - ALL
+  labels:
+    environment: test
+    application: python
+    runtime: gvisor

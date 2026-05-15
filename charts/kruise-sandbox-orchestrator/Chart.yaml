@@ -1,0 +1,27 @@
+apiVersion: v2
+name: kruise-sandbox-orchestrator
+description: A Kubernetes operator for managing isolated sandbox environments using OpenKruise
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/openkruise/sandbox-orchestrator
+sources:
+  - https://github.com/openkruise/sandbox-orchestrator
+maintainers:
+  - name: Sandbox Orchestrator Team
+    email: dev@sandbox.io
+keywords:
+  - kubernetes
+  - sandbox
+  - openkruise
+  - container
+  - orchestration
+
+# Optional dependencies - must be installed separately
+dependencies:
+  - name: openkruise
+    version: "~1.4"
+    repository: "https://openkruise.io/charts"
+    condition: openkruise.enabled
+    optional: true
+    alias: openkruise

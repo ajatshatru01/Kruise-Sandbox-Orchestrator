@@ -1,0 +1,23 @@
+apiVersion: sandbox.io/v1alpha1
+kind: Sandbox
+metadata:
+  name: nodejs-sandbox
+  namespace: default
+spec:
+  image: node:18
+  cpu: "1000m"
+  memory: "1Gi"
+  ttl: "1h"
+  volumeMounts:
+  - name: shared-storage
+    mountPath: /data
+  volumes:
+  - name: shared-storage
+    emptyDir:
+      sizeLimit: 5Gi
+  env:
+  - name: NODE_ENV
+    value: "development"
+  labels:
+    environment: test
+    application: nodejs

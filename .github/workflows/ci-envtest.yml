@@ -1,0 +1,71 @@
+name: CI - EnvTest
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  integration:
+    name: Integration tests (envtest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Determine Go version from go.mod
+        id: goversion
+        run: |
+          set -e
+          GOV=$(grep '^go ' go.mod | awk '{print $2}' || echo "1.20")
+          echo "Go version detected: $GOV"
+          echo "goversion=$GOV" >> $GITHUB_OUTPUT
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: ${{ steps.goversion.outputs.goversion }}
+
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-
+
+      - name: Install kubebuilder control-plane binaries
+        run: |
+          set -e
+          KUBEBUILDER_VERSION=3.11.0
+          DIST=kubebuilder_${KUBEBUILDER_VERSION}_linux_amd64
+          curl -L -o /tmp/kb.tar.gz https://github.com/kubernetes-sigs/kubebuilder/releases/download/v${KUBEBUILDER_VERSION}/${DIST}.tar.gz
+          tar -C /tmp -xzf /tmp/kb.tar.gz
+          echo "/tmp/${DIST}/bin" >> $GITHUB_PATH
+
+      - name: Verify kubebuilder binaries
+        run: |
+          set -e
+          which etcd
+          which kube-apiserver
+          etcd --version
+          kube-apiserver --version | head -1
+
+      - name: Install deps
+        run: go mod download
+
+      - name: Run tests (envtest)
+        env:
+          KUBEBUILDER_ASSETS: /tmp/kubebuilder_3.11.0_linux_amd64/bin
+        run: |
+          mkdir -p test-results
+          go test ./controllers/... -v -timeout=10m | tee test-results/test-output.txt
+
+      - name: Upload test artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results

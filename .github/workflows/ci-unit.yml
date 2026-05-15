@@ -1,0 +1,52 @@
+name: CI - Unit Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  unit:
+    name: Fast unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Determine Go version
+        id: goversion
+        run: |
+          set -e
+          GOV=$(grep '^go ' go.mod | awk '{print $2}' || echo "1.20")
+          echo "goversion=$GOV" >> $GITHUB_OUTPUT
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: ${{ steps.goversion.outputs.goversion }}
+
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-
+
+      - name: Install deps
+        run: go mod download
+
+      - name: Run unit tests
+        run: |
+          mkdir -p test-results
+          # Run fast tests; envtest-based suites will skip if control-plane binaries are missing
+          go test ./... -v -count=1 | tee test-results/test-output.txt
+
+      - name: Upload unit test artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: test-results

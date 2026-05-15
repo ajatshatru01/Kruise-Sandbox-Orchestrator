@@ -1,0 +1,43 @@
+apiVersion: sandbox.io/v1alpha1
+kind: Sandbox
+metadata:
+  name: ai-inference-sandbox
+  namespace: default
+  labels:
+    workload-type: ml-inference
+spec:
+  image: pytorch/pytorch:2.0-cuda11.8-runtime-ubuntu22.04
+  cpu: "2000m"
+  memory: "4Gi"
+  ttl: "1h"
+  env:
+  - name: CUDA_VISIBLE_DEVICES
+    value: "0"
+  - name: MODEL_PATH
+    value: "/models"
+  volumeMounts:
+  - name: models
+    mountPath: /models
+  - name: cache
+    mountPath: /cache
+  volumes:
+  - name: models
+    emptyDir:
+      sizeLimit: 15Gi
+  - name: cache
+    emptyDir:
+      sizeLimit: 5Gi
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        preference:
+          matchExpressions:
+          - key: accelerator
+            operator: In
+            values:
+            - gpu
+  labels:
+    environment: production
+    application: ml-inference
+    gpu-required: "true"

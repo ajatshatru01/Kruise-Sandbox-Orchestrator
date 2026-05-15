@@ -1,0 +1,17 @@
+apiVersion: sandbox.io/v1alpha1
+kind: Sandbox
+metadata:
+  name: expiring-sandbox
+  namespace: default
+spec:
+  image: python:3.12
+  cpu: "250m"
+  memory: "256Mi"
+  ttl: "5m"
+  env:
+  - name: TIMEOUT
+    value: "300"
+  labels:
+    environment: test
+    application: python
+    temporary: "true"

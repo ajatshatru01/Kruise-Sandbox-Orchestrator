@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kruise-system
+---
+# Install OpenKruise using Helm
+# Add the Helm repository:
+# helm repo add openkruise https://openkruise.io/charts
+# helm repo update
+# 
+# Then install:
+# helm install openkruise openkruise/openkruise -n kruise-system --create-namespace
+#
+# Or use kustomize to manage the installation:
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kruise-install-notes
+  namespace: kruise-system
+data:
+  install-instructions.txt: |
+    To install OpenKruise:
+    
+    1. Add the Helm repository:
+       helm repo add openkruise https://openkruise.io/charts
+       helm repo update
+    
+    2. Install OpenKruise:
+       helm install openkruise openkruise/openkruise \
+         -n kruise-system \
+         --create-namespace \
+         --set feature.gateEnabled=true
+    
+    3. Verify installation:
+       kubectl get deployment -n kruise-system
+    
+    For more information, visit:
+    https://openkruise.io/docs/installation

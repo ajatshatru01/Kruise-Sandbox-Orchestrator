@@ -1,0 +1,19 @@
+domain: sandbox.io
+layout:
+- go.kubebuilder.io/v4
+projectName: kruise-sandbox-orchestrator
+repo: sandbox.io
+resources:
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: sandbox.io
+  group: sandbox
+  kind: Sandbox
+  path: sandbox.io/api/v1alpha1
+  version: v1alpha1
+  webhooks:
+    defaulting: false
+    validation: true
+version: "3"

@@ -1,0 +1,16 @@
+{{- if and .Values.metrics.enabled .Values.prometheus.operator.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "kruise-sandbox-orchestrator.fullname" . }}
+  labels:
+    {{- include "kruise-sandbox-orchestrator.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "kruise-sandbox-orchestrator.selectorLabels" . | nindent 6 }}
+  endpoints:
+  - port: metrics
+    interval: {{ .Values.metrics.interval }}
+    path: /metrics
+{{- end }}

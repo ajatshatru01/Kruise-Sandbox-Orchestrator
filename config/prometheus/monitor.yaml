@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: sandbox-orchestrator
+  namespace: sandbox-system
+  labels:
+    app: sandbox-orchestrator
+spec:
+  selector:
+    matchLabels:
+      control-plane: controller-manager
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: /metrics

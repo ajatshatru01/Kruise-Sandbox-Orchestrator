@@ -1,0 +1,32 @@
+apiVersion: sandbox.io/v1alpha1
+kind: Sandbox
+metadata:
+  name: nodejs-api-server
+  namespace: default
+  labels:
+    workload-type: api-server
+spec:
+  image: node:18-alpine
+  cpu: "500m"
+  memory: "512Mi"
+  ttl: "4h"
+  env:
+  - name: NODE_ENV
+    value: "development"
+  - name: PORT
+    value: "3000"
+  - name: LOG_LEVEL
+    value: "debug"
+  volumeMounts:
+  - name: app
+    mountPath: /app
+  - name: node-modules
+    mountPath: /app/node_modules
+  volumes:
+  - name: app
+    emptyDir: {}
+  - name: node-modules
+    emptyDir: {}
+  labels:
+    environment: development
+    application: nodejs-api

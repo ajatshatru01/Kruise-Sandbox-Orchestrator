@@ -1,0 +1,33 @@
+apiVersion: sandbox.io/v1alpha1
+kind: Sandbox
+metadata:
+  name: python-data-science
+  namespace: default
+  labels:
+    workload-type: data-science
+spec:
+  image: python:3.12-slim
+  command: ["sleep", "infinity"] 
+  cpu: "1000m"
+  memory: "2Gi"
+  ttl: "2h"
+  env:
+  - name: PYTHON_UNBUFFERED
+    value: "1"
+  - name: JUPYTER_ENABLE_LAB
+    value: "yes"
+  volumeMounts:
+  - name: workspace
+    mountPath: /workspace
+  - name: data
+    mountPath: /data
+  volumes:
+  - name: workspace
+    emptyDir:
+      sizeLimit: 10Gi
+  - name: data
+    emptyDir:
+      sizeLimit: 20Gi
+  labels:
+    environment: development
+    application: jupyter
